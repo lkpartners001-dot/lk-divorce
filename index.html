@@ -680,7 +680,19 @@ footer{background:var(--nb);padding:40px 0}
 </div>
 
 <script>
-var SHEET_URL='https://script.google.com/macros/s/AKfycbx7avsrEtYPX_NO0Onwfo59YCayWPcjMNPjcL91zmnr2NW-AvMb1LJ87FEUnmQk1x86/exec';
+var SHEET_URL='https://script.google.com/macros/s/AKfycbx-iQZyB7nNTEXrxlC3uD96hq_Mib_LCilItS-CiDejU_HLA-jcdOzLIII6biLituqK/exec';
+
+function getUTM(){
+  var params=new URLSearchParams(window.location.search);
+  return {
+    utm_source:params.get('utm_source')||'',
+    utm_medium:params.get('utm_medium')||'',
+    utm_campaign:params.get('utm_campaign')||'',
+    utm_term:params.get('utm_term')||'',
+    utm_content:params.get('utm_content')||''
+  };
+}
+
 function submitForm(p){
   var n=document.getElementById(p+'-name'),
       ph=document.getElementById(p+'-phone'),
@@ -689,9 +701,22 @@ function submitForm(p){
   if(!n.value.trim()){alert('이름을 입력해 주세요.');n.focus();return}
   if(!ph.value.trim()){alert('연락처를 입력해 주세요.');ph.focus();return}
   if(!t.value){alert('사건 유형을 선택해 주세요.');t.focus();return}
+  var utm=getUTM();
   var btn=event.target;btn.disabled=true;btn.textContent='접수 중...';
   fetch(SHEET_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({name:n.value.trim(),phone:ph.value.trim(),type:t.value,summary:(s?s.value.trim():'')})
+    body:JSON.stringify({
+      name:n.value.trim(),
+      phone:ph.value.trim(),
+      type:t.value,
+      summary:(s?s.value.trim():''),
+      page_url:window.location.href,
+      referrer:document.referrer||'',
+      utm_source:utm.utm_source,
+      utm_medium:utm.utm_medium,
+      utm_campaign:utm.utm_campaign,
+      utm_term:utm.utm_term,
+      utm_content:utm.utm_content
+    })
   }).then(function(){
     btn.textContent='접수 완료 ✓';btn.style.background='#2e7d32';
     n.value='';ph.value='';t.selectedIndex=0;if(s)s.value='';
